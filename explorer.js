@@ -3,6 +3,9 @@
 
   const COLORS = ["#64e6e4", "#ff735f", "#c7ef70", "#5ea8ff", "#c893ff", "#ffd166", "#47c9a2", "#f38bb9", "#81b3c8", "#f0a45d", "#75d7ff", "#a7df83", "#ff9185", "#61b8a9", "#9cacf5", "#e4c55d"];
   const CAT_NAMES = { A: "马列主义", B: "哲学宗教", C: "社会科学", D: "政治法律", E: "军事", F: "经济", G: "文教体育", H: "语言文字", I: "文学", J: "艺术", K: "历史地理", N: "自然科学", O: "数理化学", P: "天文地球", Q: "生物科学", R: "医药卫生", S: "农业科学", T: "工业技术", U: "交通运输", V: "航空航天", X: "环境安全", Z: "综合图书" };
+  const CRUISE_LAYOUTS = ["galaxy", "category", "time", "color", "tile", "glyph"];
+  const CRUISE_LABELS = { galaxy: "星系", category: "分类", time: "时间 / 排名", color: "色彩 / 指标", tile: "封面墙", glyph: "拼字" };
+  const CRUISE_DWELL_MS = 6200;
   const hash = (value) => { let h = 2166136261; for (const ch of String(value)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
   const esc = (value) => String(value ?? "").replace(/[&<>'"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" })[c]);
   const fmt = (n) => new Intl.NumberFormat("zh-CN").format(Math.round(Number(n) || 0));
@@ -23,11 +26,20 @@
   let cruising = false;
   let cruiseFrame = 0;
   let cruiseTime = 0;
+  let cruiseLayoutIndex = 0;
+  let cruiseNextSwitch = 0;
+  let cruiseTargetView = null;
+  let tideTick = 0;
+  let lastTideFrame = 0;
   let motionEnabled = true;
   let collectionCache = null;
   let activeFacet = "";
   let graphSimulation = null;
   let graphMode = "classification";
+
+  const universePosition = (item) => item._disp || item._pos[layout] || item._pos.galaxy;
+  const universeSize = (item) => item._size * (item._sizeBoost || 1) * (item._tideScale || 1);
+  const universeColor = (item) => item._dimmed ? [150, 160, 165, 45] : [255, 255, 255, 255];
 
   function init(data, actions = {}) {
     report = data;
@@ -57,7 +69,7 @@
       viewState,
       controller: true,
       layers: [],
-      onViewStateChange: ({ viewState: next }) => { viewState = next; deckView.setProps({ viewState }); },
+      onViewStateChange: ({ viewState: next }) => { if (cruising) stopCruise(); viewState = next; deckView.setProps({ viewState }); },
       onHover: handleParticleHover,
       onClick: ({ object }) => {
         if (!object) return;
@@ -76,16 +88,16 @@
       iconAtlas,
       iconMapping,
       getIcon: (d) => d.id,
-      getPosition: (d) => d._disp || d._pos[layout] || d._pos.galaxy,
-      getSize: (d) => d._size * (d._sizeBoost || 1),
-      getColor: (d) => d._dimmed ? [150, 160, 165, 45] : [255, 255, 255, 255],
+      getPosition: universePosition,
+      getSize: universeSize,
+      getColor: universeColor,
       sizeUnits: "common",
       sizeMinPixels: dataset === "collection" ? 2 : 4,
       sizeMaxPixels: dataset === "collection" ? 48 : 84,
       billboard: true,
       pickable: true,
-      transitions: forceMode === "off" ? { getPosition: { duration: 1250, easing: (t) => 1 - Math.pow(1 - t, 3) }, getColor: 300 } : { getColor: 200 },
-      updateTriggers: { getPosition: `${layout}:${forceTick}`, getSize: forceTick, getColor: forceTick }
+      transitions: forceMode === "off" ? { getPosition: { duration: cruising ? 1800 : 1250, easing: (t) => 1 - Math.pow(1 - t, 3) }, getColor: 300 } : { getColor: 200 },
+      updateTriggers: { getPosition: `${layout}:${forceTick}`, getSize: `${forceTick}:${tideTick}`, getColor: forceTick }
     });
   }
 
@@ -237,11 +249,11 @@
     });
   }
 
-  function fitLayout(resetRotation = false) {
+  function calculateLayoutView(targetLayout = layout, resetRotation = false) {
     if (!items.length || !deckView) return;
     let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
     for (const d of items) {
-      const p = d._pos[layout] || d._pos.galaxy;
+      const p = d._pos[targetLayout] || d._pos.galaxy;
       minX = Math.min(minX, p[0]); maxX = Math.max(maxX, p[0]); minY = Math.min(minY, p[1]); maxY = Math.max(maxY, p[1]);
     }
     const canvas = document.getElementById("universeCanvas");
@@ -249,8 +261,29 @@
     const worldW = Math.max(500, maxX - minX), worldH = Math.max(500, maxY - minY);
     let zoom = Math.min(Math.log2(width / (worldW * 1.18)), Math.log2(height / (worldH * 1.18)));
     zoom = Math.max(-5, Math.min(5, zoom));
-    viewState = { ...viewState, target: [(minX + maxX) / 2, (minY + maxY) / 2, 0], zoom, rotationOrbit: resetRotation ? 0 : viewState.rotationOrbit, rotationX: resetRotation ? (layout === "tile" || layout === "glyph" ? 0 : 28) : viewState.rotationX };
+    return { target: [(minX + maxX) / 2, (minY + maxY) / 2, 0], zoom, rotationOrbit: resetRotation ? 0 : viewState.rotationOrbit, rotationX: resetRotation ? (targetLayout === "tile" || targetLayout === "glyph" ? 0 : 28) : viewState.rotationX };
+  }
+
+  function fitLayout(resetRotation = false) {
+    const next = calculateLayoutView(layout, resetRotation);
+    if (!next) return;
+    viewState = { ...viewState, ...next };
     deckView.setProps({ viewState });
+  }
+
+  function setUniverseLayout(nextLayout, fromCruise = false) {
+    if (!CRUISE_LAYOUTS.includes(nextLayout)) return;
+    layout = nextLayout;
+    resetParticleDisplacement();
+    document.querySelectorAll("#universeLayouts button").forEach((button) => button.classList.toggle("active", button.dataset.layout === layout));
+    refreshDeck();
+    updateEncoding();
+    if (fromCruise) {
+      cruiseTargetView = calculateLayoutView(layout, true);
+      updateCruiseHud();
+    } else {
+      setTimeout(() => fitLayout(layout === "tile" || layout === "glyph"), 80);
+    }
   }
 
   function handleParticleHover(info) {
@@ -306,34 +339,82 @@
       button.dataset.universeDataset === "collection" ? useCollectionDataset() : useBorrowedDataset();
     }));
     document.querySelectorAll("#universeLayouts button").forEach((button) => button.addEventListener("click", () => {
-      layout = button.dataset.layout;
-      resetParticleDisplacement();
-      document.querySelectorAll("#universeLayouts button").forEach((b) => b.classList.toggle("active", b === button));
-      refreshDeck();
-      setTimeout(() => fitLayout(layout === "tile" || layout === "glyph"), 80);
-      updateEncoding();
+      if (cruising) stopCruise();
+      setUniverseLayout(button.dataset.layout, false);
     }));
     document.querySelectorAll("#universeForces button").forEach((button) => button.addEventListener("click", () => {
+      if (cruising) stopCruise();
       forceMode = button.dataset.force;
       document.querySelectorAll("#universeForces button").forEach((b) => b.classList.toggle("active", b === button));
       if (forceMode === "off") resetParticleDisplacement();
     }));
-    document.getElementById("universeReset").addEventListener("click", () => fitLayout(true));
+    document.getElementById("universeReset").addEventListener("click", () => { if (cruising) stopCruise(); fitLayout(true); });
     document.getElementById("universeCruise").addEventListener("click", () => cruising ? stopCruise() : startCruise());
-    addEventListener("resize", () => setTimeout(() => fitLayout(false), 160));
+    addEventListener("resize", () => setTimeout(() => { if (cruising) cruiseTargetView = calculateLayoutView(layout, true); else fitLayout(false); }, 160));
   }
 
   function startCruise() {
-    if (!motionEnabled || !deckView) return;
+    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setStatus("系统已启用“减少动态”，沉浸巡航保持关闭。", true);
+      return;
+    }
+    if (!motionEnabled || !deckView) {
+      setStatus("请先开启动态效果，再进入沉浸巡航。", true);
+      return;
+    }
+    resetForce();
     cruising = true;
-    document.getElementById("universeCruise").classList.add("active");
-    document.getElementById("universeCruise").textContent = "停止巡航";
+    cruiseTime = 0;
+    lastTideFrame = 0;
+    cruiseLayoutIndex = Math.max(0, CRUISE_LAYOUTS.indexOf(layout));
+    cruiseNextSwitch = performance.now() + 3600;
+    cruiseTargetView = calculateLayoutView(layout, true);
+    const button = document.getElementById("universeCruise");
+    button.classList.add("active");
+    button.textContent = "停止巡航";
+    button.setAttribute("aria-pressed", "true");
+    document.querySelector(".universe-viewport")?.classList.add("cruising");
+    const hud = document.getElementById("universeCruiseHud");
+    if (hud) hud.hidden = false;
+    updateCruiseHud();
+    setStatus("沉浸巡航已启动 · 六种空间将自动轮换", true);
     let last = performance.now();
     const frame = (now) => {
       if (!cruising) return;
-      const dt = Math.min(40, now - last); last = now; cruiseTime += dt * .006;
-      viewState = { ...viewState, rotationOrbit: (viewState.rotationOrbit + dt * .008) % 360, rotationX: 25 + Math.sin(cruiseTime * .35) * 12 };
+      const dt = Math.min(40, now - last);
+      last = now;
+      cruiseTime += dt / 1000;
+      if (now >= cruiseNextSwitch) {
+        cruiseLayoutIndex = (cruiseLayoutIndex + 1) % CRUISE_LAYOUTS.length;
+        setUniverseLayout(CRUISE_LAYOUTS[cruiseLayoutIndex], true);
+        cruiseNextSwitch = now + CRUISE_DWELL_MS;
+      }
+      const base = cruiseTargetView || calculateLayoutView(layout, true) || viewState;
+      const ease = 1 - Math.exp(-dt * .0032);
+      const flat = layout === "tile" || layout === "glyph";
+      const tide = Math.sin(cruiseTime * .82);
+      const desiredTarget = [base.target[0] + Math.cos(cruiseTime * .54) * 28, base.target[1] + tide * 42, Math.sin(cruiseTime * .66) * 30];
+      const desiredOrbit = flat ? Math.sin(cruiseTime * .42) * 7 : (viewState.rotationOrbit + dt * .0075) % 360;
+      const desiredTilt = flat ? 3 + Math.sin(cruiseTime * .76) * 3 : base.rotationX + Math.sin(cruiseTime * .58) * 10;
+      viewState = {
+        ...viewState,
+        target: viewState.target.map((value, index) => value + (desiredTarget[index] - value) * ease),
+        zoom: viewState.zoom + (base.zoom + tide * .1 - viewState.zoom) * ease,
+        rotationOrbit: desiredOrbit,
+        rotationX: viewState.rotationX + (desiredTilt - viewState.rotationX) * ease,
+      };
       deckView.setProps({ viewState });
+      const tideInterval = dataset === "collection" ? 110 : 72;
+      if (now - lastTideFrame > tideInterval) {
+        for (const item of items) {
+          const position = item._pos[layout] || item._pos.galaxy;
+          const phase = (hash(item.id) % 6283) / 1000;
+          item._tideScale = .82 + (.5 + .5 * Math.sin(cruiseTime * 1.75 + position[0] * .004 + position[1] * .002 + phase)) * .5;
+        }
+        tideTick += 1;
+        lastTideFrame = now;
+        refreshDeck();
+      }
       cruiseFrame = requestAnimationFrame(frame);
     };
     cruiseFrame = requestAnimationFrame(frame);
@@ -341,8 +422,22 @@
   function stopCruise() {
     cruising = false;
     cancelAnimationFrame(cruiseFrame);
+    cruiseTargetView = null;
+    for (const item of items) item._tideScale = 1;
+    tideTick += 1;
+    refreshDeck();
+    document.querySelector(".universe-viewport")?.classList.remove("cruising");
+    const hud = document.getElementById("universeCruiseHud");
+    if (hud) hud.hidden = true;
     const button = document.getElementById("universeCruise");
-    if (button) { button.classList.remove("active"); button.textContent = "镜头巡航"; }
+    if (button) { button.classList.remove("active"); button.textContent = "沉浸巡航"; button.setAttribute("aria-pressed", "false"); }
+  }
+
+  function updateCruiseHud() {
+    const hud = document.getElementById("universeCruiseHud");
+    if (!hud) return;
+    const index = Math.max(0, CRUISE_LAYOUTS.indexOf(layout));
+    hud.innerHTML = `<span>沉浸巡航 · ${index + 1}/${CRUISE_LAYOUTS.length}</span><b>${esc(CRUISE_LABELS[layout])}</b><div>${CRUISE_LAYOUTS.map((name) => `<i class="${name === layout ? "active" : ""}" aria-hidden="true"></i>`).join("")}</div><small>潮汐粒子 · 自动轮换</small>`;
   }
 
   function updateDatasetButtons() { document.querySelectorAll("[data-universe-dataset]").forEach((b) => b.classList.toggle("active", b.dataset.universeDataset === dataset)); }

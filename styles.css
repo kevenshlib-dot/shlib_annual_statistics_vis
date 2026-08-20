@@ -96,15 +96,26 @@ button { color: inherit; }
 .segmented.compact button { padding-inline: 9px; }
 .universe-actions { display: flex; gap: 6px; justify-content: end; }
 .universe-actions button.active { color: #06131d; background: var(--lime); }
-.universe-viewport { position: relative; height: min(72vh, 780px); min-height: 590px; overflow: hidden; background: radial-gradient(circle at 50% 50%, rgba(29,116,145,.12), transparent 46%), #02080e; }
-#universeCanvas { position: absolute; inset: 0; width: 100%; height: 100%; outline: none; cursor: grab; }
+.universe-viewport { position: relative; height: min(72vh, 780px); min-height: 590px; overflow: hidden; background: radial-gradient(circle at 50% 50%, rgba(29,116,145,.12), transparent 46%), #02080e; isolation: isolate; }
+#universeCanvas { position: absolute; z-index: 0; inset: 0; width: 100%; height: 100%; outline: none; cursor: grab; }
 #universeCanvas:active { cursor: grabbing; }
+.universe-viewport.cruising::before, .universe-viewport.cruising::after { content: ""; position: absolute; z-index: 1; pointer-events: none; mix-blend-mode: screen; }
+.universe-viewport.cruising::before { inset: -42%; opacity: .36; background: repeating-radial-gradient(ellipse at 50% 52%, transparent 0 7.5%, rgba(100,230,228,.16) 8.2%, transparent 9.1% 14%); animation: tideRings 6.4s ease-in-out infinite; }
+.universe-viewport.cruising::after { left: -20%; right: -20%; top: 34%; height: 34%; opacity: .28; background: linear-gradient(180deg, transparent, rgba(94,168,255,.16) 36%, rgba(199,239,112,.12) 52%, transparent 72%); filter: blur(20px); animation: tideBand 5.2s ease-in-out infinite alternate; }
 .universe-hud { position: absolute; z-index: 2; top: 22px; left: 24px; display: grid; gap: 4px; max-width: 280px; pointer-events: none; }
 .universe-hud span { color: var(--coral); font-size: 10px; font-weight: 900; letter-spacing: .16em; text-transform: uppercase; }
 .universe-hud b { font: 500 24px/1.2 Georgia, serif; }
 .universe-hud small { color: var(--muted); line-height: 1.5; }
 .universe-status { position: absolute; z-index: 4; inset: 50% auto auto 50%; padding: 12px 18px; border: 1px solid var(--line); border-radius: 999px; color: var(--cyan); background: rgba(2,10,16,.9); font-size: 11px; transform: translate(-50%, -50%); transition: opacity .25s; }
 .universe-status.hidden { opacity: 0; pointer-events: none; }
+.universe-cruise-hud { position: absolute; z-index: 4; left: 22px; bottom: 20px; display: grid; grid-template-columns: auto auto; gap: 3px 12px; min-width: 190px; padding: 12px 14px; border: 1px solid rgba(100,230,228,.26); border-radius: 13px; background: rgba(2,10,16,.78); box-shadow: 0 14px 44px rgba(0,0,0,.34), inset 0 0 32px rgba(100,230,228,.04); backdrop-filter: blur(12px); }
+.universe-cruise-hud[hidden] { display: none; }
+.universe-cruise-hud > span { grid-column: 1 / -1; color: var(--cyan); font-size: 8px; font-weight: 900; letter-spacing: .16em; text-transform: uppercase; }
+.universe-cruise-hud > b { font: 500 20px/1.25 Georgia, "Songti SC", serif; }
+.universe-cruise-hud > div { display: flex; align-items: center; justify-content: end; gap: 4px; }
+.universe-cruise-hud i { width: 5px; height: 5px; border-radius: 50%; background: rgba(255,255,255,.18); transition: width .35s, background .35s, box-shadow .35s; }
+.universe-cruise-hud i.active { width: 18px; border-radius: 999px; background: var(--lime); box-shadow: 0 0 10px rgba(199,239,112,.6); }
+.universe-cruise-hud > small { grid-column: 1 / -1; color: #728e93; font-size: 8px; letter-spacing: .08em; }
 .universe-hover { position: absolute; z-index: 5; width: 245px; padding: 15px; border: 1px solid rgba(100,230,228,.3); border-radius: 14px; background: rgba(3,14,22,.94); box-shadow: 0 18px 50px rgba(0,0,0,.5); pointer-events: none; }
 .universe-hover[hidden] { display: none; }
 .universe-hover strong, .universe-hover span { display: block; }
@@ -340,6 +351,8 @@ body.motion-paused *, body.motion-paused *::before, body.motion-paused *::after 
 @keyframes scrollLine { 50% { transform: scaleX(.35); opacity: .35; } }
 @keyframes islandFloat { to { transform: translateY(-14px) rotate(2deg); } }
 @keyframes readerDrift { to { transform: translate(4px, -5px) scale(1.25); opacity: .62; } }
+@keyframes tideRings { 0%, 100% { transform: scale(.82) rotate(-2deg); opacity: .2; } 50% { transform: scale(1.12) rotate(3deg); opacity: .48; } }
+@keyframes tideBand { from { transform: translate3d(-5%, -28%, 0) skewY(-3deg); } to { transform: translate3d(7%, 34%, 0) skewY(3deg); } }
 
 @media (max-width: 900px) {
   .topbar nav { display: none; }
@@ -383,6 +396,7 @@ body.motion-paused *, body.motion-paused *::before, body.motion-paused *::after 
   .universe-legend { display: none; }
   .universe-hud { top: 15px; left: 15px; }
   .universe-hud b { font-size: 18px; }
+  .universe-cruise-hud { left: 14px; bottom: 14px; min-width: 170px; }
   .graph-canvas-wrap, #relationGraph { min-height: 540px; }
   .graph-key { flex-wrap: wrap; border-radius: 12px; }
   .sample-warning { grid-template-columns: 1fr; }

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#06131d" />
     <title>上海阅读脉搏 2025 · 知行可视</title>
-    <link rel="stylesheet" href="./styles.css?v=2.1.0" />
+    <link rel="stylesheet" href="./styles.css?v=2.2.0" />
   </head>
   <body>
     <div id="progress" aria-hidden="true"></div>
@@ -57,12 +57,13 @@
             <div class="control-block"><span>鼠标力场</span><div id="universeForces" class="segmented compact">
               <button class="active" data-force="off">关闭</button><button data-force="repel">排斥</button><button data-force="attract">吸引</button><button data-force="vortex">涡旋</button><button data-force="focus">聚焦</button>
             </div></div>
-            <div class="universe-actions"><button id="universeCruise" type="button">镜头巡航</button><button id="universeReset" type="button">重置视角</button></div>
+            <div class="universe-actions"><button id="universeCruise" type="button" aria-pressed="false">沉浸巡航</button><button id="universeReset" type="button">重置视角</button></div>
           </div>
           <div class="universe-viewport">
             <canvas id="universeCanvas" aria-label="可交互的图书封面三维粒子宇宙"></canvas>
             <div class="universe-hud"><span id="universeScope">热门借阅集合</span><b id="universeCount">1,440 个可交互封面</b><small id="universeEncoding">大小＝借阅量 · 深度＝上榜持续性</small></div>
             <div id="universeStatus" class="universe-status" aria-live="polite">正在准备 GPU 粒子…</div>
+            <div id="universeCruiseHud" class="universe-cruise-hud" aria-live="polite" hidden></div>
             <div id="universeHover" class="universe-hover" hidden></div>
             <div class="universe-legend" id="universeLegend"></div>
           </div>
@@ -227,7 +228,7 @@
     <script src="./vendor/d3-quadtree.min.js"></script>
     <script src="./vendor/d3-timer.min.js"></script>
     <script src="./vendor/d3-force.min.js"></script>
-    <script src="./explorer.js?v=2.1.0"></script>
-    <script src="./app.js?v=2.1.0"></script>
+    <script src="./explorer.js?v=2.2.0"></script>
+    <script src="./app.js?v=2.2.0"></script>
   </body>
 </html>

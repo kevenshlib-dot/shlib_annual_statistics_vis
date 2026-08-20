@@ -57,3 +57,15 @@ test("1000条样本实验室：聚合守恒且不泄露行级身份字段", asyn
     assert.equal(raw.includes(forbidden), false, `public aggregate contains forbidden field ${forbidden}`);
   }
 });
+
+test("阅读宇宙巡航：六种布局与潮汐反馈均已接入", async () => {
+  const explorer = await readFile(new URL("../explorer.js", root), "utf8");
+  const page = await readFile(new URL("../index.html", root), "utf8");
+
+  assert.match(explorer, /CRUISE_LAYOUTS\s*=\s*\["galaxy", "category", "time", "color", "tile", "glyph"\]/);
+  assert.match(explorer, /cruiseLayoutIndex\s*=\s*\(cruiseLayoutIndex \+ 1\) % CRUISE_LAYOUTS\.length/);
+  assert.match(explorer, /_tideScale/);
+  assert.match(explorer, /updateCruiseHud/);
+  assert.match(page, /id="universeCruiseHud"/);
+  assert.match(page, /id="universeCruise"[^>]+aria-pressed="false"/);
+});
