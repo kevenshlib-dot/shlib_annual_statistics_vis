@@ -39,3 +39,21 @@ test("下载资源：20页阅读报告 PDF 已生成", async () => {
   assert.equal(pdf.isFile(), true);
   assert.equal(pdf.size > 1_000_000, true);
 });
+
+test("1000条样本实验室：聚合守恒且不泄露行级身份字段", async () => {
+  const raw = await readFile(new URL("reader-sample.json", root), "utf8");
+  const sample = JSON.parse(raw);
+  const actionTotal = sample.actions.reduce((sum, row) => sum + row.events, 0);
+  const monthTotal = sample.timeline.months.reduce((sum, row) => sum + row.loan + row.renewal + row.return, 0);
+  const ageReaders = sample.age.bands.reduce((sum, row) => sum + row.activeReaders, 0);
+
+  assert.equal(sample.meta.sampleEvents, 1_000);
+  assert.equal(actionTotal, 1_000);
+  assert.equal(monthTotal, 1_000);
+  assert.equal(sample.summary.regularLoans, 359);
+  assert.equal(ageReaders, 144);
+  assert.equal(sample.ageCategory.cells.every((cell) => Number.isInteger(cell.readerLevel) && !Object.hasOwn(cell, "activeReaders")), true);
+  for (const forbidden of ["hor_borrower#", "ibarcode", '"birth"', "action_location", "bookname"]) {
+    assert.equal(raw.includes(forbidden), false, `public aggregate contains forbidden field ${forbidden}`);
+  }
+});

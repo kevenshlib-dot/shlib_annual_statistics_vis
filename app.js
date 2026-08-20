@@ -1,9 +1,10 @@
 const DATA_URL = "./data/report.json";
+const READER_SAMPLE_URL = "./data/reader-sample.json";
 const ATLAS_URL = "./data/cover-atlas.webp";
 const COLORS = ["#64e6e4", "#ff735f", "#c7ef70", "#5ea8ff", "#c893ff", "#ffd166", "#47c9a2", "#f38bb9", "#81b3c8", "#f0a45d", "#75d7ff", "#a7df83", "#ff9185", "#61b8a9", "#9cacf5", "#e4c55d"];
 const CAT_NAMES = { A: "马克思主义、列宁主义、毛泽东思想、邓小平理论", B: "哲学、宗教", C: "社会科学总论", D: "政治、法律", E: "军事", F: "经济", G: "文化、科学、教育、体育", H: "语言、文字", I: "文学", J: "艺术", K: "历史、地理", N: "自然科学总论", O: "数理科学和化学", P: "天文学、地球科学", Q: "生物科学", R: "医药、卫生", S: "农业科学", T: "工业技术", U: "交通运输", V: "航空、航天", X: "环境科学、安全科学", Z: "综合性图书" };
 
-const state = { data: null, metric: "regular", category: "I", coverCategory: "ALL", coverLimit: 240, motion: true, signal: 0 };
+const state = { data: null, sample: null, sampleAge: "ALL", metric: "regular", category: "I", coverCategory: "ALL", coverLimit: 240, motion: true, signal: 0 };
 const $ = (sel, root = document) => root.querySelector(sel);
 const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 const fmt = (n) => new Intl.NumberFormat("zh-CN").format(Math.round(Number(n) || 0));
@@ -18,9 +19,11 @@ boot().catch((error) => {
 });
 
 async function boot() {
-  const res = await fetch(DATA_URL);
-  if (!res.ok) throw new Error(`无法加载数据：HTTP ${res.status}`);
-  state.data = await res.json();
+  const [reportRes, sampleRes] = await Promise.all([fetch(DATA_URL), fetch(READER_SAMPLE_URL)]);
+  if (!reportRes.ok) throw new Error(`无法加载年度数据：HTTP ${reportRes.status}`);
+  if (!sampleRes.ok) throw new Error(`无法加载样本数据：HTTP ${sampleRes.status}`);
+  state.data = await reportRes.json();
+  state.sample = await sampleRes.json();
   renderAll();
   bindEvents();
   observeReveals();
@@ -40,6 +43,7 @@ function renderAll() {
   renderSeries();
   renderCoverFilters();
   renderCovers();
+  renderSampleLab();
   renderQuality();
 }
 
@@ -274,6 +278,152 @@ function renderQuality() {
   const q = state.data.quality;
   const rows = [[fmt(q.monthlyCategoryRows), "月度分类记录"], [fmt(q.monthlyTopRows), "月度榜单记录"], [fmt(q.uniqueMonthlyTopBooks), "月榜唯一热门 bib"], ["100%", "热门 bib 封面匹配"], ["10,500", "馆藏样本封面粒子"], ["3", "关系图谱视图"]];
   $("#qualityGrid").innerHTML = rows.map(([value, label]) => `<article class="quality reveal"><strong>${value}</strong><span>${label}</span></article>`).join("");
+}
+
+function renderSampleLab() {
+  const d = state.sample;
+  if (!d) return;
+  const s = d.summary;
+  const kpis = [
+    [fmt(d.meta.sampleEvents), "条业务事件", `${d.meta.periodStart}—${d.meta.periodEnd}`],
+    [fmt(s.activeReaders), "名样本读者", "原始编号不公开"],
+    [fmt(s.regularLoans), "次常规借书", "主分析口径"],
+    [fmt(s.distinctBibs), "种书目", "按 bib# 连续截取"],
+    [fmt(s.servicePoints), "个服务网点", "表示业务发生地点"],
+  ];
+  $("#sampleKpis").innerHTML = kpis.map(([value, label, note]) => `<article class="sample-kpi reveal"><strong>${value}</strong><span>${esc(label)}</span><small>${esc(note)}</small></article>`).join("");
+  renderReaderNebula();
+  renderSampleAgeDetail();
+  renderSampleAgeCategory();
+  renderSampleCategories();
+  renderSampleActions();
+  renderSampleTimeline();
+  renderSampleTimeBands();
+  renderSampleRegions();
+  renderSampleQuality();
+}
+
+function sampleParticleStyle(index, count, colorIndex) {
+  const angle = index * 2.399963 + colorIndex * .73;
+  const radius = 7 + Math.sqrt((index + 1) / Math.max(count, 1)) * 39;
+  const x = 50 + Math.cos(angle) * radius;
+  const y = 50 + Math.sin(angle) * radius * .84;
+  const size = 3.5 + ((index * 7 + colorIndex * 3) % 5) * .7;
+  return `--x:${x.toFixed(2)}%;--y:${y.toFixed(2)}%;--s:${size.toFixed(1)}px;--delay:${(-index * .13).toFixed(2)}s;--particle:${COLORS[colorIndex]}`;
+}
+
+function renderReaderNebula() {
+  const bands = state.sample.age.bands;
+  $("#readerNebula").innerHTML = bands.map((band, bandIndex) => {
+    const particles = Array.from({ length: band.activeReaders }, (_, index) => `<i style="${sampleParticleStyle(index, band.activeReaders, bandIndex)}"></i>`).join("");
+    return `<button class="reader-cluster ${state.sampleAge === band.key ? "active" : ""}" type="button" data-age="${band.key}" aria-label="${esc(band.label)}，${band.activeReaders}名活跃读者"><span class="particle-cloud">${particles}</span><b>${esc(band.label)}</b><strong>${fmt(band.activeReaders)}</strong><small>名活跃读者</small></button>`;
+  }).join("");
+  $$(".reader-cluster").forEach((button) => button.addEventListener("click", () => {
+    state.sampleAge = state.sampleAge === button.dataset.age ? "ALL" : button.dataset.age;
+    renderReaderNebula();
+    renderSampleAgeDetail();
+    renderSampleAgeCategory();
+  }));
+}
+
+function renderSampleAgeDetail() {
+  const d = state.sample;
+  const band = d.age.bands.find((row) => row.key === state.sampleAge);
+  const allReaders = d.age.bands.reduce((sum, row) => sum + row.activeReaders, 0);
+  const allLoans = d.age.bands.reduce((sum, row) => sum + row.loanEvents, 0);
+  const allRenewals = d.age.bands.reduce((sum, row) => sum + row.renewalEvents, 0);
+  $("#sampleAgeTitle").textContent = band ? band.label : "全部年龄有效群体";
+  $("#sampleAgeValue").textContent = `${fmt(band ? band.activeReaders : allReaders)} 人`;
+  const loans = band ? band.loanEvents : allLoans;
+  const renewals = band ? band.renewalEvents : allRenewals;
+  $("#sampleAgeNarrative").innerHTML = `产生 <b>${fmt(loans)}</b> 次常规借书与 <b>${fmt(renewals)}</b> 次续借动作。${band ? "再次点击星群可返回全部。" : "点击左侧任一星群查看群体差异。"}`;
+  const genderMax = Math.max(...d.gender.groups.map((row) => row.activeReaders));
+  $("#sampleGender").innerHTML = d.gender.groups.map((row, index) => `<div><span>${esc(row.label)}</span><i><em style="width:${row.activeReaders / genderMax * 100}%;background:${COLORS[index ? 7 : 3]}"></em></i><b>${fmt(row.activeReaders)}人</b></div>`).join("");
+}
+
+function renderSampleAgeCategory() {
+  const d = state.sample.ageCategory;
+  const categories = state.sample.categories;
+  const cells = new Map(d.cells.map((cell) => [`${cell.age}:${cell.category}`, cell]));
+  const rows = d.ageBands.map((age) => {
+    const selected = state.sampleAge === "ALL" || state.sampleAge === age.key;
+    const items = d.categories.map((code) => {
+      const cell = cells.get(`${age.key}:${code}`);
+      return `<span class="sample-heat-cell level-${cell.readerLevel}" title="${esc(age.label)} × ${esc(code)}：${esc(cell.readerBand)}名活跃读者"><i>${esc(cell.readerBand)}</i></span>`;
+    }).join("");
+    return `<div class="sample-heat-row ${selected ? "selected" : "dim"}"><b>${esc(age.label)}</b>${items}</div>`;
+  }).join("");
+  const head = `<div class="sample-heat-row sample-heat-head"><b>年龄</b>${d.categories.map((code) => { const row = categories.find((item) => item.code === code); return `<span title="${esc(row?.name || code)}">${esc(code)}</span>`; }).join("")}</div>`;
+  $("#sampleAgeCategory").innerHTML = `${head}${rows}<p>${esc(d.metric)} · ${esc(d.privacyRule)}</p>`;
+}
+
+function renderSampleCategories() {
+  const rows = state.sample.categories;
+  const max = Math.max(...rows.map((row) => row.loanEvents));
+  $("#sampleCategories").innerHTML = rows.map((row, index) => `<div class="sample-bar-row"><span><b>${esc(row.code)}</b><small>${esc(row.name)}</small></span><i><em style="width:${row.loanEvents / max * 100}%;background:${COLORS[index % COLORS.length]}"></em></i><strong>${fmt(row.loanEvents)}</strong><small class="reader-band">读者 ${esc(row.readerBand)}</small></div>`).join("");
+}
+
+function renderSampleActions() {
+  const rows = state.sample.actions;
+  const total = rows.reduce((sum, row) => sum + row.events, 0);
+  $("#sampleActions").innerHTML = rows.map((row, index) => `<article style="--share-pct:${(row.events / total * 100).toFixed(1)}%;--action:${COLORS[[0,3,8,1][index]]}"><span>${esc(row.label)}</span><strong>${fmt(row.events)}</strong><small>${pct(row.events / total)} 事件占比</small><i></i></article>`).join("");
+}
+
+function renderSampleTimeline() {
+  const rows = state.sample.timeline.months;
+  const width = 940, height = 300, m = { top: 26, right: 20, bottom: 42, left: 46 };
+  const max = Math.max(...rows.map((row) => row.loan + row.renewal + row.return)) * 1.08;
+  const step = (width - m.left - m.right) / rows.length;
+  const barWidth = Math.min(64, step * .62);
+  const y = (value) => height - m.bottom - value / max * (height - m.top - m.bottom);
+  const colors = { loan: COLORS[0], renewal: COLORS[3], return: COLORS[1] };
+  const labels = { loan: "常规借书", renewal: "续借", return: "归还" };
+  const bars = rows.map((row, index) => {
+    const x = m.left + step * index + (step - barWidth) / 2;
+    let bottom = height - m.bottom;
+    const segments = ["loan", "renewal", "return"].map((key) => {
+      const segmentHeight = (row[key] / max) * (height - m.top - m.bottom);
+      bottom -= segmentHeight;
+      return `<rect class="sample-time-segment" x="${x}" y="${bottom}" width="${barWidth}" height="${segmentHeight}" rx="4" fill="${colors[key]}" data-label="${row.month} · ${labels[key]}" data-value="${row[key]}"/>`;
+    }).join("");
+    return `${segments}<text x="${x + barWidth / 2}" y="${height - 16}" text-anchor="middle">${row.month.slice(5)}月</text>`;
+  }).join("");
+  const ticks = [0, .25, .5, .75, 1].map((ratio) => {
+    const value = max * ratio;
+    return `<line x1="${m.left}" x2="${width - m.right}" y1="${y(value)}" y2="${y(value)}"/><text x="${m.left - 9}" y="${y(value) + 4}" text-anchor="end">${Math.round(value)}</text>`;
+  }).join("");
+  $("#sampleTimeline").innerHTML = `<svg viewBox="0 0 ${width} ${height}" aria-hidden="true"><g class="sample-time-grid">${ticks}</g>${bars}</svg>`;
+  $$(".sample-time-segment").forEach((node) => {
+    node.addEventListener("pointerenter", (event) => showTooltip(`<b>${esc(node.dataset.label)}</b><br>${fmt(node.dataset.value)} 条事件`, event));
+    node.addEventListener("pointermove", moveTooltip);
+    node.addEventListener("pointerleave", hideTooltip);
+  });
+}
+
+function renderSampleTimeBands() {
+  const rows = state.sample.timeline.hourBands;
+  const max = Math.max(...rows.map((row) => row.loanEvents));
+  $("#sampleTimeBands").innerHTML = `<div><span>常规借书发生时段</span>${rows.map((row, index) => `<article><b>${esc(row.label)}</b><i><em style="height:${Math.max(12, row.loanEvents / max * 100)}%;background:${COLORS[(index + 4) % COLORS.length]}"></em></i><strong>${fmt(row.loanEvents)}</strong></article>`).join("")}</div><p><b>上午是样本中的高频窗口。</b>08—11时共发生 ${fmt(rows[0].loanEvents + rows[1].loanEvents)} 次常规借书，占 ${pct((rows[0].loanEvents + rows[1].loanEvents) / state.sample.summary.regularLoans)}。</p>`;
+}
+
+function renderSampleRegions() {
+  const d = state.sample.regions;
+  const maxRegion = Math.max(...d.districts.map((row) => row.loanEvents));
+  $("#sampleRegions").innerHTML = d.districts.map((row, index) => `<div><span>${esc(row.name)}</span><i><em style="width:${row.loanEvents / maxRegion * 100}%;background:${COLORS[(index + 2) % COLORS.length]}"></em></i><b>${fmt(row.loanEvents)}</b></div>`).join("") + `<p>${esc(d.meaning)}</p>`;
+  const maxBranch = Math.max(...d.branches.map((row) => row.loanEvents));
+  $("#sampleBranches").innerHTML = d.branches.map((row, index) => `<article style="--intensity:${row.loanEvents / maxBranch}"><span>${String(index + 1).padStart(2, "0")}</span><b>${esc(row.name)}</b><strong>${fmt(row.loanEvents)}</strong><small>常规借书事件</small></article>`).join("");
+}
+
+function renderSampleQuality() {
+  const d = state.sample;
+  const q = d.quality;
+  const checks = [
+    [pct(q.birthCoverage), "出生日期字段"],
+    [pct(q.genderCoverage), "性别字段"],
+    [pct(q.itemCoverage), "册条码字段"],
+    [pct(q.isbnCoverage), "ISBN字段"],
+  ];
+  $("#sampleQuality").innerHTML = `<div class="sample-quality-metrics">${checks.map(([value, label]) => `<article><strong>${value}</strong><span>${esc(label)}</span></article>`).join("")}</div><div class="sample-boundaries"><p class="kicker">四条不可跨越的解释边界</p>${q.warnings.map((warning, index) => `<p><b>${String(index + 1).padStart(2, "0")}</b>${esc(warning)}</p>`).join("")}</div>`;
 }
 
 function bindEvents() {

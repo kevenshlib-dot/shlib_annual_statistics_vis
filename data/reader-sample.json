@@ -1,0 +1,605 @@
+{
+  "meta": {
+    "title": "2026借阅数据 · 1000条样本实验室",
+    "source": "2026借阅数据（1000）.xlsx",
+    "periodStart": "2026-01-01",
+    "periodEnd": "2026-07-15",
+    "sampleEvents": 1000,
+    "sampleScope": "按书目编号排序截取的探索性样本，不代表全馆或全市",
+    "publicFields": "仅含聚合统计，不含读者号、册条码、完整出生日期或行级记录"
+  },
+  "summary": {
+    "activeReaders": 179,
+    "loanReaders": 159,
+    "distinctBibs": 101,
+    "servicePoints": 28,
+    "regularLoans": 359,
+    "renewalActions": 270,
+    "returns": 371
+  },
+  "actions": [
+    {
+      "key": "loan",
+      "label": "常规借书",
+      "events": 359
+    },
+    {
+      "key": "onlineRenewal",
+      "label": "网上续借",
+      "events": 251
+    },
+    {
+      "key": "deskRenewal",
+      "label": "到馆续借",
+      "events": 19
+    },
+    {
+      "key": "return",
+      "label": "归还",
+      "events": 371
+    }
+  ],
+  "age": {
+    "bands": [
+      {
+        "key": "under30",
+        "label": "29岁及以下",
+        "activeReaders": 24,
+        "loanEvents": 52,
+        "renewalEvents": 19
+      },
+      {
+        "key": "30to44",
+        "label": "30-44岁",
+        "activeReaders": 26,
+        "loanEvents": 43,
+        "renewalEvents": 44
+      },
+      {
+        "key": "45to59",
+        "label": "45-59岁",
+        "activeReaders": 28,
+        "loanEvents": 73,
+        "renewalEvents": 65
+      },
+      {
+        "key": "60plus",
+        "label": "60岁及以上",
+        "activeReaders": 66,
+        "loanEvents": 135,
+        "renewalEvents": 95
+      }
+    ],
+    "knownReaderCoverage": 0.9057,
+    "note": "年龄由出生日期与业务发生日计算；低频年龄段已合并，小样本未知项不单列。"
+  },
+  "gender": {
+    "groups": [
+      {
+        "key": "male",
+        "label": "男",
+        "activeReaders": 91
+      },
+      {
+        "key": "female",
+        "label": "女",
+        "activeReaders": 58
+      }
+    ],
+    "knownReaderCoverage": 0.9371,
+    "note": "未知性别小样本不单列。"
+  },
+  "timeline": {
+    "months": [
+      {
+        "month": "2026-01",
+        "loan": 59,
+        "renewal": 45,
+        "return": 65
+      },
+      {
+        "month": "2026-02",
+        "loan": 67,
+        "renewal": 57,
+        "return": 68
+      },
+      {
+        "month": "2026-03",
+        "loan": 67,
+        "renewal": 49,
+        "return": 68
+      },
+      {
+        "month": "2026-04",
+        "loan": 60,
+        "renewal": 38,
+        "return": 62
+      },
+      {
+        "month": "2026-05",
+        "loan": 44,
+        "renewal": 36,
+        "return": 41
+      },
+      {
+        "month": "2026-06",
+        "loan": 36,
+        "renewal": 25,
+        "return": 41
+      },
+      {
+        "month": "2026-07",
+        "loan": 26,
+        "renewal": 20,
+        "return": 26
+      }
+    ],
+    "hourBands": [
+      {
+        "label": "08-09",
+        "loanEvents": 131
+      },
+      {
+        "label": "10-11",
+        "loanEvents": 103
+      },
+      {
+        "label": "12-13",
+        "loanEvents": 37
+      },
+      {
+        "label": "14-16",
+        "loanEvents": 47
+      },
+      {
+        "label": "17-19",
+        "loanEvents": 41
+      }
+    ],
+    "weekdays": [
+      {
+        "label": "一",
+        "loanEvents": 59
+      },
+      {
+        "label": "二",
+        "loanEvents": 58
+      },
+      {
+        "label": "三",
+        "loanEvents": 57
+      },
+      {
+        "label": "四",
+        "loanEvents": 64
+      },
+      {
+        "label": "五",
+        "loanEvents": 51
+      },
+      {
+        "label": "六",
+        "loanEvents": 37
+      },
+      {
+        "label": "日",
+        "loanEvents": 33
+      }
+    ]
+  },
+  "categories": [
+    {
+      "code": "B",
+      "name": "哲学、宗教",
+      "loanEvents": 75,
+      "readerLevel": 2,
+      "readerBand": "10-19"
+    },
+    {
+      "code": "D",
+      "name": "政治、法律",
+      "loanEvents": 51,
+      "readerLevel": 2,
+      "readerBand": "10-19"
+    },
+    {
+      "code": "S",
+      "name": "农业科学",
+      "loanEvents": 43,
+      "readerLevel": 4,
+      "readerBand": "40+"
+    },
+    {
+      "code": "K",
+      "name": "历史、地理",
+      "loanEvents": 39,
+      "readerLevel": 3,
+      "readerBand": "20-39"
+    },
+    {
+      "code": "H",
+      "name": "语言、文字",
+      "loanEvents": 28,
+      "readerLevel": 2,
+      "readerBand": "10-19"
+    },
+    {
+      "code": "T",
+      "name": "工业技术",
+      "loanEvents": 27,
+      "readerLevel": 3,
+      "readerBand": "20-39"
+    },
+    {
+      "code": "I",
+      "name": "文学",
+      "loanEvents": 24,
+      "readerLevel": 1,
+      "readerBand": "5-9"
+    },
+    {
+      "code": "A",
+      "name": "马列主义、毛泽东思想、邓小平理论",
+      "loanEvents": 23,
+      "readerLevel": 1,
+      "readerBand": "5-9"
+    },
+    {
+      "code": "O",
+      "name": "数理科学和化学",
+      "loanEvents": 16,
+      "readerLevel": 2,
+      "readerBand": "10-19"
+    },
+    {
+      "code": "F",
+      "name": "经济",
+      "loanEvents": 10,
+      "readerLevel": 1,
+      "readerBand": "5-9"
+    }
+  ],
+  "ageCategory": {
+    "ageBands": [
+      {
+        "key": "under30",
+        "label": "29岁及以下"
+      },
+      {
+        "key": "30to44",
+        "label": "30-44岁"
+      },
+      {
+        "key": "45to59",
+        "label": "45-59岁"
+      },
+      {
+        "key": "60plus",
+        "label": "60岁及以上"
+      }
+    ],
+    "categories": [
+      "B",
+      "D",
+      "S",
+      "K",
+      "H",
+      "T",
+      "I",
+      "A",
+      "O",
+      "F"
+    ],
+    "cells": [
+      {
+        "age": "under30",
+        "category": "B",
+        "readerLevel": 0,
+        "readerBand": "少于5"
+      },
+      {
+        "age": "under30",
+        "category": "D",
+        "readerLevel": 1,
+        "readerBand": "5-9"
+      },
+      {
+        "age": "under30",
+        "category": "S",
+        "readerLevel": 0,
+        "readerBand": "少于5"
+      },
+      {
+        "age": "under30",
+        "category": "K",
+        "readerLevel": 1,
+        "readerBand": "5-9"
+      },
+      {
+        "age": "under30",
+        "category": "H",
+        "readerLevel": 0,
+        "readerBand": "少于5"
+      },
+      {
+        "age": "under30",
+        "category": "T",
+        "readerLevel": 0,
+        "readerBand": "少于5"
+      },
+      {
+        "age": "under30",
+        "category": "I",
+        "readerLevel": 0,
+        "readerBand": "少于5"
+      },
+      {
+        "age": "under30",
+        "category": "A",
+        "readerLevel": 0,
+        "readerBand": "少于5"
+      },
+      {
+        "age": "under30",
+        "category": "O",
+        "readerLevel": 0,
+        "readerBand": "少于5"
+      },
+      {
+        "age": "under30",
+        "category": "F",
+        "readerLevel": 0,
+        "readerBand": "少于5"
+      },
+      {
+        "age": "30to44",
+        "category": "B",
+        "readerLevel": 0,
+        "readerBand": "少于5"
+      },
+      {
+        "age": "30to44",
+        "category": "D",
+        "readerLevel": 0,
+        "readerBand": "少于5"
+      },
+      {
+        "age": "30to44",
+        "category": "S",
+        "readerLevel": 2,
+        "readerBand": "10-19"
+      },
+      {
+        "age": "30to44",
+        "category": "K",
+        "readerLevel": 0,
+        "readerBand": "少于5"
+      },
+      {
+        "age": "30to44",
+        "category": "H",
+        "readerLevel": 0,
+        "readerBand": "少于5"
+      },
+      {
+        "age": "30to44",
+        "category": "T",
+        "readerLevel": 0,
+        "readerBand": "少于5"
+      },
+      {
+        "age": "30to44",
+        "category": "I",
+        "readerLevel": 0,
+        "readerBand": "少于5"
+      },
+      {
+        "age": "30to44",
+        "category": "A",
+        "readerLevel": 0,
+        "readerBand": "少于5"
+      },
+      {
+        "age": "30to44",
+        "category": "O",
+        "readerLevel": 0,
+        "readerBand": "少于5"
+      },
+      {
+        "age": "30to44",
+        "category": "F",
+        "readerLevel": 0,
+        "readerBand": "少于5"
+      },
+      {
+        "age": "45to59",
+        "category": "B",
+        "readerLevel": 0,
+        "readerBand": "少于5"
+      },
+      {
+        "age": "45to59",
+        "category": "D",
+        "readerLevel": 1,
+        "readerBand": "5-9"
+      },
+      {
+        "age": "45to59",
+        "category": "S",
+        "readerLevel": 1,
+        "readerBand": "5-9"
+      },
+      {
+        "age": "45to59",
+        "category": "K",
+        "readerLevel": 1,
+        "readerBand": "5-9"
+      },
+      {
+        "age": "45to59",
+        "category": "H",
+        "readerLevel": 0,
+        "readerBand": "少于5"
+      },
+      {
+        "age": "45to59",
+        "category": "T",
+        "readerLevel": 0,
+        "readerBand": "少于5"
+      },
+      {
+        "age": "45to59",
+        "category": "I",
+        "readerLevel": 0,
+        "readerBand": "少于5"
+      },
+      {
+        "age": "45to59",
+        "category": "A",
+        "readerLevel": 0,
+        "readerBand": "少于5"
+      },
+      {
+        "age": "45to59",
+        "category": "O",
+        "readerLevel": 0,
+        "readerBand": "少于5"
+      },
+      {
+        "age": "45to59",
+        "category": "F",
+        "readerLevel": 0,
+        "readerBand": "少于5"
+      },
+      {
+        "age": "60plus",
+        "category": "B",
+        "readerLevel": 0,
+        "readerBand": "少于5"
+      },
+      {
+        "age": "60plus",
+        "category": "D",
+        "readerLevel": 1,
+        "readerBand": "5-9"
+      },
+      {
+        "age": "60plus",
+        "category": "S",
+        "readerLevel": 3,
+        "readerBand": "20-39"
+      },
+      {
+        "age": "60plus",
+        "category": "K",
+        "readerLevel": 2,
+        "readerBand": "10-19"
+      },
+      {
+        "age": "60plus",
+        "category": "H",
+        "readerLevel": 0,
+        "readerBand": "少于5"
+      },
+      {
+        "age": "60plus",
+        "category": "T",
+        "readerLevel": 2,
+        "readerBand": "10-19"
+      },
+      {
+        "age": "60plus",
+        "category": "I",
+        "readerLevel": 0,
+        "readerBand": "少于5"
+      },
+      {
+        "age": "60plus",
+        "category": "A",
+        "readerLevel": 0,
+        "readerBand": "少于5"
+      },
+      {
+        "age": "60plus",
+        "category": "O",
+        "readerLevel": 1,
+        "readerBand": "5-9"
+      },
+      {
+        "age": "60plus",
+        "category": "F",
+        "readerLevel": 0,
+        "readerBand": "少于5"
+      }
+    ],
+    "privacyRule": "交叉单元仅显示人数区间，不公开精确小样本数",
+    "metric": "常规借书中的去重活跃读者人数区间"
+  },
+  "regions": {
+    "districts": [
+      {
+        "name": "宝山",
+        "loanEvents": 175
+      },
+      {
+        "name": "嘉定",
+        "loanEvents": 101
+      },
+      {
+        "name": "杨浦",
+        "loanEvents": 26
+      },
+      {
+        "name": "市级馆及其他网点",
+        "loanEvents": 57
+      }
+    ],
+    "branches": [
+      {
+        "name": "宝山吴淞",
+        "loanEvents": 148
+      },
+      {
+        "name": "嘉定黄渡镇",
+        "loanEvents": 64
+      },
+      {
+        "name": "嘉定安亭镇",
+        "loanEvents": 29
+      },
+      {
+        "name": "杨浦平凉路",
+        "loanEvents": 23
+      },
+      {
+        "name": "宝山淞南镇",
+        "loanEvents": 23
+      },
+      {
+        "name": "其他23个网点",
+        "loanEvents": 72
+      }
+    ],
+    "meaning": "业务发生网点，不是读者居住地或户籍地"
+  },
+  "quality": {
+    "birthCoverage": 0.874,
+    "genderCoverage": 0.967,
+    "itemCoverage": 0.998,
+    "isbnCoverage": 0.005,
+    "bibRuns": 101,
+    "bibSorted": true,
+    "publicationDecades": [
+      {
+        "label": "1980年代",
+        "events": 359
+      }
+    ],
+    "warnings": [
+      "样本按 bib# 连续分组并升序排列，不是随机抽样。",
+      "常规借书样本的出版年份全部集中在1980年代，主题与读者结构存在显著选择偏差。",
+      "网点分布高度集中，只适合演示，不用于推断全市阅读结构。",
+      "业务动作是事件构成，不能直接解释为一次借阅的完整生命周期或续借概率。"
+    ]
+  }
+}

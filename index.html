@@ -5,14 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#06131d" />
     <title>上海阅读脉搏 2025 · 知行可视</title>
-    <link rel="stylesheet" href="./styles.css?v=2.0.0" />
+    <link rel="stylesheet" href="./styles.css?v=2.1.0" />
   </head>
   <body>
     <div id="progress" aria-hidden="true"></div>
     <header class="topbar">
       <a class="brand" href="#hero" aria-label="返回报告开头"><span class="brand-mark">阅</span><span><b>上海阅读脉搏</b><small>2025 DATA STORY</small></span></a>
       <nav aria-label="章节导航">
-        <a href="#universe">宇宙</a><a href="#pulse">流通</a><a href="#climate">分类</a><a href="#ranking">榜单</a><a href="#graph">图谱</a><a href="#covers">封面</a><a href="#method">边界</a><a class="nav-pdf" href="./downloads/shanghai-reading-report-2025.pdf" download>PDF</a>
+        <a href="#universe">宇宙</a><a href="#pulse">流通</a><a href="#climate">分类</a><a href="#ranking">榜单</a><a href="#graph">图谱</a><a href="#covers">封面</a><a href="#reader-lab">样本</a><a href="#method">边界</a><a class="nav-pdf" href="./downloads/shanghai-reading-report-2025.pdf" download>PDF</a>
       </nav>
       <button id="motionToggle" class="icon-button" type="button" aria-pressed="false" title="暂停动态效果">暂停动态</button>
     </header>
@@ -148,8 +148,63 @@
         <p class="wall-note"><span id="coverCount"></span> · 网页使用由 1,440 张真实封面生成的单一轻量图集。点击封面查看书目信息。 <button id="coverMore" type="button">显示全部封面</button></p>
       </section>
 
+      <section class="section sample-stage" id="reader-lab">
+        <div class="section-head split reveal">
+          <div><p class="kicker">08 · 1000条样本实验室</p><h2>把身份信息<br />化成群体星光</h2></div>
+          <p class="universe-intro">出生日期只在本机用于计算宽年龄段，读者号、册条码与完整出生日期不进入网页。这里展示探索方法，不代表全馆或全市读者结构。</p>
+        </div>
+        <div class="sample-warning reveal"><b>演示样本，不是正式结论</b><span>样本按书目编号连续截取，且常规借书涉及的出版年份全部集中于1980年代。所有图表必须带着这一偏差阅读。</span><i>2026-01-01—07-15</i></div>
+        <div id="sampleKpis" class="sample-kpis"></div>
+
+        <div class="sample-grid sample-grid-hero">
+          <article class="sample-panel reader-nebula-panel reveal">
+            <div class="mini-head"><div><p class="kicker">读者粒子</p><h3>年龄群体星云</h3></div><p>每个粒子代表1名年龄有效的常规借阅读者；粒子由汇总数生成，不对应任何可识别记录。</p></div>
+            <div id="readerNebula" class="reader-nebula" aria-label="四个宽年龄段的活跃借阅读者粒子图"></div>
+          </article>
+          <aside class="sample-panel sample-insight reveal">
+            <p class="kicker">群体透镜</p>
+            <h3 id="sampleAgeTitle">全部年龄群体</h3>
+            <strong id="sampleAgeValue">—</strong>
+            <p id="sampleAgeNarrative">选择一个年龄星群，联动查看借阅与续借动作。</p>
+            <div id="sampleGender" class="sample-gender"></div>
+            <small>年龄字段覆盖率约91%，性别字段覆盖率约94%；未知小样本不单列。</small>
+          </aside>
+        </div>
+
+        <div class="sample-grid">
+          <article class="sample-panel reveal">
+            <div class="mini-head"><div><p class="kicker">兴趣温度</p><h3>年龄 × 中图分类</h3></div><p>颜色表示去重活跃读者人数区间；精确小样本不公开。</p></div>
+            <div id="sampleAgeCategory" class="sample-heatmap" role="img" aria-label="年龄群体与中图分类阅读偏好热力图"></div>
+          </article>
+          <article class="sample-panel reveal">
+            <div class="mini-head"><div><p class="kicker">分类偏好</p><h3>常规借书类别</h3></div><p>仅描述本样本中的359次常规借书。</p></div>
+            <div id="sampleCategories" class="sample-category-bars"></div>
+          </article>
+        </div>
+
+        <div class="sample-panel sample-timeline-panel reveal">
+          <div class="mini-head"><div><p class="kicker">业务节律</p><h3>借书、续借与归还如何进入时间</h3></div><p>这里是事件构成，不把三类记录强行拼接成单次借阅生命周期。</p></div>
+          <div id="sampleActions" class="sample-actions"></div>
+          <div id="sampleTimeline" class="sample-timeline" role="img" aria-label="2026年1月至7月借书续借归还事件月度分布"></div>
+          <div id="sampleTimeBands" class="sample-time-bands"></div>
+        </div>
+
+        <div class="sample-grid">
+          <article class="sample-panel reveal">
+            <div class="mini-head"><div><p class="kicker">服务地图</p><h3>业务发生区域</h3></div><p>表示借还网点所在区域，不是读者居住地或户籍地。</p></div>
+            <div id="sampleRegions" class="sample-region-bars"></div>
+          </article>
+          <article class="sample-panel reveal">
+            <div class="mini-head"><div><p class="kicker">网点结构</p><h3>28个服务点的样本分布</h3></div><p>头部网点高度集中，因此不能外推城市空间格局。</p></div>
+            <div id="sampleBranches" class="sample-branch-grid"></div>
+          </article>
+        </div>
+
+        <div id="sampleQuality" class="sample-quality reveal"></div>
+      </section>
+
       <section class="section method-stage" id="method">
-        <div class="section-head reveal"><p class="kicker">08 · 方法与边界</p><h2>越炫目的图，越需要清楚的边界</h2></div>
+        <div class="section-head reveal"><p class="kicker">09 · 方法与边界</p><h2>越炫目的图，越需要清楚的边界</h2></div>
         <div id="qualityGrid" class="quality-grid"></div>
         <div class="method-grid">
           <article class="reveal"><span>01</span><h3>主指标</h3><p>所有趋势、同比、分类占比默认使用“常规借书”；“含续借”作为阅读延续性的辅助指标。</p></article>
@@ -157,7 +212,9 @@
           <article class="reveal"><span>03</span><h3>双数据空间</h3><p>1,440 册热门借阅集与 10,500 册馆藏均衡样本书目编号无交集。页面允许在两者间切换，但不把借阅量错误赋给馆藏样本。</p></article>
           <article class="reveal"><span>04</span><h3>百万级呈现</h3><p>百万级资产应使用聚合、分块与层级细节：远景看密度，中景看代表封面，近景才加载单册；不把百万张高清封面一次塞进浏览器。</p></article>
           <article class="reveal"><span>05</span><h3>视觉并非语义</h3><p>馆藏样本的矢量空间来自封面视觉特征降维，目前应解读为视觉相似度；只有接入文本与 CLIP 向量后，才能称为语义地图。</p></article>
-          <article class="reveal"><span>06</span><h3>不能推断</h3><p>现有表中没有馆藏册数、可借状态、预约、读者年龄与馆点，不能计算真实周转率，也不能生成读者画像或真实共借网络。</p></article>
+          <article class="reveal"><span>06</span><h3>样本与总体分离</h3><p>年度汇总表仍没有读者维度；新增1000条明细只用于演示年龄、网点和行为分析方法，不并入年度核心指标，也不外推全馆或全市。</p></article>
+          <article class="reveal"><span>07</span><h3>隐私最小化</h3><p>公开端只保存宽年龄段、事件量与人数区间。读者号、册条码、完整出生日期和行级记录只在本机内存中参与聚合，不进入网页、PDF或代码仓库。</p></article>
+          <article class="reveal"><span>08</span><h3>地域语义</h3><p>样本中的 locationname 表示业务发生网点，只能分析服务触点。只有未来获得合规派生的居住区或户籍区后，才能研究读者来源与跨区流动。</p></article>
         </div>
         <div class="closing reveal"><p>这份报告不是年度总结的终点，而是一套可以继续接入馆点、读者与检索日志的数据叙事底座。</p><a href="#hero">回到开头 ↑</a></div>
       </section>
@@ -170,7 +227,7 @@
     <script src="./vendor/d3-quadtree.min.js"></script>
     <script src="./vendor/d3-timer.min.js"></script>
     <script src="./vendor/d3-force.min.js"></script>
-    <script src="./explorer.js?v=2.0.0"></script>
-    <script src="./app.js?v=2.0.0"></script>
+    <script src="./explorer.js?v=2.1.0"></script>
+    <script src="./app.js?v=2.1.0"></script>
   </body>
 </html>
