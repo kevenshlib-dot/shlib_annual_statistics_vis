@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#06131d" />
+    <title>上海阅读脉搏 2025 · 知行可视</title>
+    <link rel="stylesheet" href="./styles.css?v=1.0.0" />
+  </head>
+  <body>
+    <div id="progress" aria-hidden="true"></div>
+    <header class="topbar">
+      <a class="brand" href="#hero" aria-label="返回报告开头"><span class="brand-mark">阅</span><span><b>上海阅读脉搏</b><small>2025 DATA STORY</small></span></a>
+      <nav aria-label="章节导航">
+        <a href="#pulse">流通</a><a href="#climate">分类</a><a href="#ranking">榜单</a><a href="#series">系列</a><a href="#covers">封面</a><a href="#method">边界</a>
+      </nav>
+      <button id="motionToggle" class="icon-button" type="button" aria-pressed="false" title="暂停动态效果">暂停动态</button>
+    </header>
+
+    <main>
+      <section class="hero" id="hero">
+        <canvas id="heroCanvas" aria-hidden="true"></canvas>
+        <div class="hero-glow" aria-hidden="true"></div>
+        <div class="hero-copy reveal">
+          <p class="eyebrow">上海图书馆 · 借阅数据交互报告</p>
+          <h1><span>上海阅读</span><strong>脉搏</strong><em>2025</em></h1>
+          <p class="lede">从 <b>5,205 万</b> 次常规借阅与 <b>1,440</b> 张热门封面中，读出一座城市的阅读节律、类型迁移与长尾生态。</p>
+          <div class="hero-actions"><a class="primary" href="#pulse">进入数据叙事</a><button id="heroInsight" class="ghost" type="button">随机发现一个洞察</button></div>
+          <p id="randomInsight" class="random-insight" aria-live="polite">文学仍是绝对底色，但艺术类正在逆势生长。</p>
+        </div>
+        <div class="hero-meta reveal">
+          <span>32 个月</span><span>三级分类</span><span>Top 300</span><span>封面粒子</span>
+        </div>
+        <a class="scroll-cue" href="#overview"><span></span>向下阅读</a>
+      </section>
+
+      <section class="overview section" id="overview">
+        <div class="section-head reveal"><p class="kicker">00 · 数据总览</p><h2>一眼看见阅读规模</h2><p>默认以“常规借书”作为主口径，“含续借”用于观察阅读延续性。所有数值均由原始工作簿重新汇总。</p></div>
+        <div class="kpi-grid" id="kpis"></div>
+        <div class="signal-strip reveal"><span class="signal-dot"></span><p id="signalText">正在计算数据中的强信号…</p><button id="nextSignal" type="button">下一条</button></div>
+      </section>
+
+      <section class="section dark-stage" id="pulse">
+        <div class="section-head split reveal">
+          <div><p class="kicker">01 · 流通脉搏</p><h2>三十二个月，城市如何呼吸</h2></div>
+          <div class="metric-toggle" role="group" aria-label="借阅指标"><button class="active" data-metric="regular">常规借阅</button><button data-metric="inclusive">含续借</button></div>
+        </div>
+        <div class="chart-card reveal">
+          <div class="chart-toolbar"><div><b id="pulseValue">—</b><span id="pulseLabel">月度借阅</span></div><p>拖动或悬停查看月份；虚线后的 2026-08 为不完整月。</p></div>
+          <div id="pulseChart" class="chart pulse-chart" role="img" aria-label="2024年1月至2026年8月借阅趋势折线图"></div>
+        </div>
+        <div class="narrative-grid">
+          <article class="story-card cyan reveal"><span class="story-no">A</span><p>2025 年常规借阅较 2024 年下降</p><strong id="yoyValue">—</strong><small>不是单月波动，而是 12 个月中有 10 个月低于上年同期。</small></article>
+          <article class="story-card coral reveal"><span class="story-no">B</span><p>续借带来的增量仍在上升</p><strong id="renewalValue">—</strong><small>续借不是“重复噪声”，而是阅读持续性的另一种证据。</small></article>
+          <article class="story-card lime reveal"><span class="story-no">C</span><p>季节性仍然清晰</p><strong>暑期高峰</strong><small>寒暑假塑造年度节律，2 月通常形成春节低谷。</small></article>
+        </div>
+      </section>
+
+      <section class="section" id="climate">
+        <div class="section-head reveal"><p class="kicker">02 · 分类气候</p><h2>文学是大陆，艺术在抬升</h2><p>气泡面积表示 2025 年常规借阅量，颜色表示同比变化。点击分类可联动下方月份热图。</p></div>
+        <div class="climate-layout">
+          <div id="categoryBubbles" class="bubble-field reveal" aria-label="中图法一级分类气泡图"></div>
+          <aside id="categoryDetail" class="detail-card reveal"></aside>
+        </div>
+        <div class="heat-card reveal">
+          <div class="mini-head"><div><p class="kicker">月度温度</p><h3>Top 10 分类热力带</h3></div><p>同一行内颜色越亮，表示该分类在该月借阅越高。</p></div>
+          <div id="categoryHeatmap" class="heatmap" role="img" aria-label="2024至2026年月度分类借阅热力图"></div>
+        </div>
+        <div class="l3-grid">
+          <div class="rank-list reveal"><div class="mini-head"><h3>逆势生长</h3><span>2025 vs 2024</span></div><div id="growthList"></div></div>
+          <div class="rank-list reveal"><div class="mini-head"><h3>降温最快</h3><span>仅比较年借阅 ≥ 5 万的三级类</span></div><div id="declineList"></div></div>
+        </div>
+      </section>
+
+      <section class="section dark-stage" id="ranking">
+        <div class="section-head reveal"><p class="kicker">03 · 榜单迁移</p><h2>热门不是名单，是运动</h2><p>同一本书在每个月的名次变化形成一条“阅读航迹”。排名越靠上，线越接近顶部。</p></div>
+        <div class="chart-card reveal">
+          <div class="chart-toolbar"><div><b>持续热门书航迹</b><span>2025 · 月度 Top 300</span></div><div id="flowLegend" class="flow-legend"></div></div>
+          <div id="rankFlow" class="rank-flow" role="img" aria-label="2025热门图书月度排名流图"></div>
+        </div>
+        <div class="migration-grid">
+          <article class="migration-card reveal"><p class="kicker">年度跃迁</p><h3>新版进入，旧版让位</h3><div id="rankRisers"></div></article>
+          <article class="migration-card reveal"><p class="kicker">版本问题</p><h3><span id="editionCount">—</span> 个同名多版本标题</h3><div id="editionList"></div><p class="note">bib_code 是版本/书目记录层，不等同于抽象作品。排名解读应同时保留作品层与版本层。</p></article>
+        </div>
+      </section>
+
+      <section class="section" id="series">
+        <div class="section-head reveal"><p class="kicker">04 · 系列群岛</p><h2>孩子们借走的，不只是一本书</h2><p>系列出版把阅读从单册选择变成持续探索。圆的面积表示系列在 2025 年年度 Top 300 中的常规借阅总量。</p></div>
+        <div id="seriesIslands" class="islands reveal"></div>
+        <blockquote class="big-quote reveal">“热门书”是一个瞬时排名；<br /><strong>系列阅读</strong>才是一条可延续的路径。</blockquote>
+      </section>
+
+      <section class="section cover-stage" id="covers">
+        <div class="section-head split reveal">
+          <div><p class="kicker">05 · 封面星云</p><h2>把 1,440 张封面变成可浏览的证据</h2></div>
+          <label class="search"><span>搜索</span><input id="coverSearch" type="search" placeholder="书名 / 作者 / 分类号" /></label>
+        </div>
+        <div id="coverFilters" class="filter-row reveal"></div>
+        <div id="coverWall" class="cover-wall reveal"></div>
+        <p class="wall-note"><span id="coverCount"></span> · 网页使用由 1,440 张真实封面生成的单一轻量图集。点击封面查看书目信息。 <button id="coverMore" type="button">显示全部封面</button></p>
+      </section>
+
+      <section class="section method-stage" id="method">
+        <div class="section-head reveal"><p class="kicker">06 · 方法与边界</p><h2>越炫目的图，越需要清楚的边界</h2></div>
+        <div id="qualityGrid" class="quality-grid"></div>
+        <div class="method-grid">
+          <article class="reveal"><span>01</span><h3>主指标</h3><p>所有趋势、同比、分类占比默认使用“常规借书”；“含续借”作为阅读延续性的辅助指标。</p></article>
+          <article class="reveal"><span>02</span><h3>榜单截断</h3><p>Top 300 之外没有名次信息，因此排名流只描述热门区内部迁移，不能代表完整馆藏的长尾结构。</p></article>
+          <article class="reveal"><span>03</span><h3>封面范围</h3><p>封面覆盖月度 Top 300 的 1,440 个唯一 bib，并非约 148 万个全量活跃书目的封面全集。</p></article>
+          <article class="reveal"><span>04</span><h3>不能推断</h3><p>现有表中没有馆藏册数、可借状态、预约、读者年龄与馆点，不能计算真实周转率，也不能生成读者画像或区域地图。</p></article>
+        </div>
+        <div class="closing reveal"><p>这份报告不是年度总结的终点，而是一套可以继续接入馆点、读者与检索日志的数据叙事底座。</p><a href="#hero">回到开头 ↑</a></div>
+      </section>
+    </main>
+
+    <dialog id="bookDialog"><button class="dialog-close" aria-label="关闭">×</button><div id="bookDialogBody"></div></dialog>
+    <div id="tooltip" class="tooltip" role="status"></div>
+    <script src="./app.js?v=1.0.0"></script>
+  </body>
+</html>

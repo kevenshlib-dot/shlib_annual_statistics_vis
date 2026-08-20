@@ -1,0 +1,11 @@
+{
+  "name": "shlib_annual_statistics_vis",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "上海图书馆年度借阅数据交互可视化",
+  "scripts": {
+    "check": "node --check app.js",
+    "test": "node --test"
+  }
+}
