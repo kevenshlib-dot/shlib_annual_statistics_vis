@@ -5,7 +5,8 @@
   const CAT_NAMES = { A: "马列主义", B: "哲学宗教", C: "社会科学", D: "政治法律", E: "军事", F: "经济", G: "文教体育", H: "语言文字", I: "文学", J: "艺术", K: "历史地理", N: "自然科学", O: "数理化学", P: "天文地球", Q: "生物科学", R: "医药卫生", S: "农业科学", T: "工业技术", U: "交通运输", V: "航空航天", X: "环境安全", Z: "综合图书" };
   const CRUISE_LAYOUTS = ["galaxy", "category", "time", "color", "tile", "glyph"];
   const CRUISE_LABELS = { galaxy: "星系", category: "分类", time: "时间 / 排名", color: "色彩 / 指标", tile: "封面墙", glyph: "拼字" };
-  const CRUISE_DWELL_MS = 6200;
+  const CRUISE_DWELL_MS = 10000;
+  const CRUISE_MORPH_MS = 1800;
   const hash = (value) => { let h = 2166136261; for (const ch of String(value)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
   const esc = (value) => String(value ?? "").replace(/[&<>'"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "'": "&#39;", '"': "&quot;" })[c]);
   const fmt = (n) => new Intl.NumberFormat("zh-CN").format(Math.round(Number(n) || 0));
@@ -29,6 +30,8 @@
   let cruiseLayoutIndex = 0;
   let cruiseNextSwitch = 0;
   let cruiseTargetView = null;
+  let cruisePreviousLayout = null;
+  let cruiseLayoutChangedAt = 0;
   let tideTick = 0;
   let lastTideFrame = 0;
   let motionEnabled = true;
@@ -37,9 +40,13 @@
   let graphSimulation = null;
   let graphMode = "classification";
 
-  const universePosition = (item) => item._disp || item._pos[layout] || item._pos.galaxy;
+  const universePosition = (item) => item._tidePosition || item._disp || item._pos[layout] || item._pos.galaxy;
   const universeSize = (item) => item._size * (item._sizeBoost || 1) * (item._tideScale || 1);
   const universeColor = (item) => item._dimmed ? [150, 160, 165, 45] : [255, 255, 255, 255];
+  const tideGlowColor = (item) => {
+    const energy = item._dimmed ? 0 : (item._tideEnergy || 0);
+    return [82 + energy * 42, 174 + energy * 66, 236 - energy * 58, 6 + energy * 52];
+  };
 
   function init(data, actions = {}) {
     report = data;
@@ -80,9 +87,25 @@
     });
   }
 
-  function makeLayer() {
-    const { IconLayer } = window.deck;
-    return new IconLayer({
+  function makeLayers() {
+    const { IconLayer, ScatterplotLayer } = window.deck;
+    const layers = [];
+    const flatLayout = layout === "tile" || layout === "glyph";
+    if (cruising && ScatterplotLayer) layers.push(new ScatterplotLayer({
+      id: `reading-universe-tide-glow-${dataset}`,
+      data: items,
+      getPosition: universePosition,
+      getRadius: (d) => universeSize(d) * (flatLayout ? .22 + (d._tideEnergy || 0) * .3 : .38 + (d._tideEnergy || 0) * .55),
+      getFillColor: tideGlowColor,
+      radiusUnits: "common",
+      radiusMinPixels: 1,
+      radiusMaxPixels: flatLayout ? (dataset === "collection" ? 5 : 8) : (dataset === "collection" ? 9 : 15),
+      stroked: false,
+      pickable: false,
+      opacity: .46,
+      updateTriggers: { getPosition: tideTick, getRadius: tideTick, getFillColor: `${forceTick}:${tideTick}` }
+    }));
+    layers.push(new IconLayer({
       id: `reading-universe-${dataset}`,
       data: items,
       iconAtlas,
@@ -96,13 +119,14 @@
       sizeMaxPixels: dataset === "collection" ? 48 : 84,
       billboard: true,
       pickable: true,
-      transitions: forceMode === "off" ? { getPosition: { duration: cruising ? 1800 : 1250, easing: (t) => 1 - Math.pow(1 - t, 3) }, getColor: 300 } : { getColor: 200 },
-      updateTriggers: { getPosition: `${layout}:${forceTick}`, getSize: `${forceTick}:${tideTick}`, getColor: forceTick }
-    });
+      transitions: forceMode === "off" && !cruising ? { getPosition: { duration: 1250, easing: (t) => 1 - Math.pow(1 - t, 3) }, getColor: 300 } : { getColor: 200 },
+      updateTriggers: { getPosition: `${layout}:${forceTick}:${tideTick}`, getSize: `${forceTick}:${tideTick}`, getColor: forceTick }
+    }));
+    return layers;
   }
 
   function refreshDeck() {
-    if (deckView) deckView.setProps({ layers: [makeLayer()] });
+    if (deckView) deckView.setProps({ layers: makeLayers() });
   }
 
   function useBorrowedDataset() {
@@ -273,7 +297,12 @@
 
   function setUniverseLayout(nextLayout, fromCruise = false) {
     if (!CRUISE_LAYOUTS.includes(nextLayout)) return;
+    const previousLayout = layout;
     layout = nextLayout;
+    if (fromCruise && previousLayout !== nextLayout) {
+      cruisePreviousLayout = previousLayout;
+      cruiseLayoutChangedAt = performance.now();
+    }
     resetParticleDisplacement();
     document.querySelectorAll("#universeLayouts button").forEach((button) => button.classList.toggle("active", button.dataset.layout === layout));
     refreshDeck();
@@ -366,8 +395,10 @@
     cruising = true;
     cruiseTime = 0;
     lastTideFrame = 0;
+    cruisePreviousLayout = null;
+    cruiseLayoutChangedAt = 0;
     cruiseLayoutIndex = Math.max(0, CRUISE_LAYOUTS.indexOf(layout));
-    cruiseNextSwitch = performance.now() + 3600;
+    cruiseNextSwitch = performance.now() + 7800;
     cruiseTargetView = calculateLayoutView(layout, true);
     const button = document.getElementById("universeCruise");
     button.classList.add("active");
@@ -392,25 +423,51 @@
       const base = cruiseTargetView || calculateLayoutView(layout, true) || viewState;
       const ease = 1 - Math.exp(-dt * .0032);
       const flat = layout === "tile" || layout === "glyph";
-      const tide = Math.sin(cruiseTime * .82);
-      const desiredTarget = [base.target[0] + Math.cos(cruiseTime * .54) * 28, base.target[1] + tide * 42, Math.sin(cruiseTime * .66) * 30];
+      const tide = Math.sin(cruiseTime * .9);
+      const cameraScale = flat ? .38 : 1;
+      const desiredTarget = [
+        base.target[0] + Math.cos(cruiseTime * .5) * 62 * cameraScale,
+        base.target[1] + tide * 72 * cameraScale,
+        Math.sin(cruiseTime * .66) * 76 * cameraScale
+      ];
       const desiredOrbit = flat ? Math.sin(cruiseTime * .42) * 7 : (viewState.rotationOrbit + dt * .0075) % 360;
-      const desiredTilt = flat ? 3 + Math.sin(cruiseTime * .76) * 3 : base.rotationX + Math.sin(cruiseTime * .58) * 10;
+      const desiredTilt = flat ? 4 + Math.sin(cruiseTime * .76) * 4 : base.rotationX + Math.sin(cruiseTime * .58) * 13;
       viewState = {
         ...viewState,
         target: viewState.target.map((value, index) => value + (desiredTarget[index] - value) * ease),
-        zoom: viewState.zoom + (base.zoom + tide * .1 - viewState.zoom) * ease,
+        zoom: viewState.zoom + (base.zoom + tide * (flat ? .06 : .16) - viewState.zoom) * ease,
         rotationOrbit: desiredOrbit,
         rotationX: viewState.rotationX + (desiredTilt - viewState.rotationX) * ease,
       };
       deckView.setProps({ viewState });
-      const tideInterval = dataset === "collection" ? 110 : 72;
+      const tideInterval = dataset === "collection" ? 58 : 42;
       if (now - lastTideFrame > tideInterval) {
+        const morphProgress = cruisePreviousLayout
+          ? Math.min(1, Math.max(0, (now - cruiseLayoutChangedAt) / CRUISE_MORPH_MS))
+          : 1;
+        const morphEase = 1 - Math.pow(1 - morphProgress, 3);
+        const amplitude = dataset === "collection" ? .72 : 1;
         for (const item of items) {
-          const position = item._pos[layout] || item._pos.galaxy;
-          const phase = (hash(item.id) % 6283) / 1000;
-          item._tideScale = .82 + (.5 + .5 * Math.sin(cruiseTime * 1.75 + position[0] * .004 + position[1] * .002 + phase)) * .5;
+          const target = item._pos[layout] || item._pos.galaxy;
+          const origin = cruisePreviousLayout ? (item._pos[cruisePreviousLayout] || item._pos.galaxy) : target;
+          const x = origin[0] + (target[0] - origin[0]) * morphEase;
+          const y = origin[1] + (target[1] - origin[1]) * morphEase;
+          const z = origin[2] + (target[2] - origin[2]) * morphEase;
+          const seed = ((hash(item.id) % 1000) / 1000 - .5) * .7;
+          const wave = Math.sin(x * .0042 + y * .00245 - cruiseTime * 1.82);
+          const crossWave = Math.sin(x * .00135 - y * .0041 + cruiseTime * .94 + seed);
+          const curl = Math.sin(y * .0031 - cruiseTime * 1.08) * Math.cos(x * .00335 + cruiseTime * .72);
+          const energy = Math.pow((wave + 1) * .5, 1.45);
+          const dx = (flat ? curl * 7 : curl * 31 + crossWave * 13) * amplitude;
+          const dy = (flat ? wave * 11 + crossWave * 4 : wave * 25 + curl * 18) * amplitude;
+          const dz = (flat ? wave * 32 + crossWave * 12 : wave * 105 + crossWave * 42 + curl * 28) * amplitude;
+          item._tidePosition = [x + dx, y + dy, z + dz];
+          item._tideEnergy = energy;
+          item._tideScale = flat
+            ? .9 + energy * .3 + Math.max(0, crossWave) * .035
+            : .76 + energy * .78 + Math.max(0, crossWave) * .08;
         }
+        if (morphProgress >= 1) cruisePreviousLayout = null;
         tideTick += 1;
         lastTideFrame = now;
         refreshDeck();
@@ -423,7 +480,13 @@
     cruising = false;
     cancelAnimationFrame(cruiseFrame);
     cruiseTargetView = null;
-    for (const item of items) item._tideScale = 1;
+    cruisePreviousLayout = null;
+    cruiseLayoutChangedAt = 0;
+    for (const item of items) {
+      item._tidePosition = null;
+      item._tideEnergy = 0;
+      item._tideScale = 1;
+    }
     tideTick += 1;
     refreshDeck();
     document.querySelector(".universe-viewport")?.classList.remove("cruising");
@@ -437,7 +500,7 @@
     const hud = document.getElementById("universeCruiseHud");
     if (!hud) return;
     const index = Math.max(0, CRUISE_LAYOUTS.indexOf(layout));
-    hud.innerHTML = `<span>沉浸巡航 · ${index + 1}/${CRUISE_LAYOUTS.length}</span><b>${esc(CRUISE_LABELS[layout])}</b><div>${CRUISE_LAYOUTS.map((name) => `<i class="${name === layout ? "active" : ""}" aria-hidden="true"></i>`).join("")}</div><small>潮汐粒子 · 自动轮换</small>`;
+    hud.innerHTML = `<span>沉浸巡航 · ${index + 1}/${CRUISE_LAYOUTS.length}</span><b>${esc(CRUISE_LABELS[layout])}</b><div>${CRUISE_LAYOUTS.map((name) => `<i class="${name === layout ? "active" : ""}" aria-hidden="true"></i>`).join("")}</div><small>空间位移 · 流光波场 · 自动轮换</small>`;
   }
 
   function updateDatasetButtons() { document.querySelectorAll("[data-universe-dataset]").forEach((b) => b.classList.toggle("active", b.dataset.universeDataset === dataset)); }
