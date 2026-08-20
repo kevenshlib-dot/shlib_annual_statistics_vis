@@ -25,6 +25,7 @@ async function boot() {
   bindEvents();
   observeReveals();
   startHeroCanvas();
+  if (window.ReadingExplorer) window.ReadingExplorer.init(state.data, { openBook });
 }
 
 function renderAll() {
@@ -271,7 +272,7 @@ function openBook(bib) {
 
 function renderQuality() {
   const q = state.data.quality;
-  const rows = [[fmt(q.monthlyCategoryRows), "月度分类记录"], [fmt(q.monthlyTopRows), "月度榜单记录"], [fmt(q.uniqueMonthlyTopBooks), "月榜唯一热门 bib"], ["100%", "热门 bib 封面匹配"]];
+  const rows = [[fmt(q.monthlyCategoryRows), "月度分类记录"], [fmt(q.monthlyTopRows), "月度榜单记录"], [fmt(q.uniqueMonthlyTopBooks), "月榜唯一热门 bib"], ["100%", "热门 bib 封面匹配"], ["10,500", "馆藏样本封面粒子"], ["3", "关系图谱视图"]];
   $("#qualityGrid").innerHTML = rows.map(([value, label]) => `<article class="quality reveal"><strong>${value}</strong><span>${label}</span></article>`).join("");
 }
 
@@ -281,7 +282,7 @@ function bindEvents() {
   $("#heroInsight").addEventListener("click", () => { const list = insights(); const current = $("#randomInsight").textContent; let next = current; while (next === current) next = list[Math.floor(Math.random() * list.length)]; $("#randomInsight").textContent = next; });
   $("#coverSearch").addEventListener("input", renderCovers);
   $("#coverMore").addEventListener("click", () => { state.coverLimit = state.data.books.length; renderCovers(); });
-  $("#motionToggle").addEventListener("click", () => { state.motion = !state.motion; document.body.classList.toggle("motion-paused", !state.motion); $("#motionToggle").textContent = state.motion ? "暂停动态" : "继续动态"; $("#motionToggle").setAttribute("aria-pressed", String(!state.motion)); });
+  $("#motionToggle").addEventListener("click", () => { state.motion = !state.motion; document.body.classList.toggle("motion-paused", !state.motion); $("#motionToggle").textContent = state.motion ? "暂停动态" : "继续动态"; $("#motionToggle").setAttribute("aria-pressed", String(!state.motion)); document.dispatchEvent(new CustomEvent("reading-motion-change", { detail: { motion: state.motion } })); });
   $(".dialog-close").addEventListener("click", () => $("#bookDialog").close());
   $("#bookDialog").addEventListener("click", (event) => { if (event.target === $("#bookDialog")) $("#bookDialog").close(); });
   addEventListener("scroll", updateProgress, { passive: true });

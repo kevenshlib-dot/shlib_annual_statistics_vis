@@ -5,14 +5,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#06131d" />
     <title>上海阅读脉搏 2025 · 知行可视</title>
-    <link rel="stylesheet" href="./styles.css?v=1.0.0" />
+    <link rel="stylesheet" href="./styles.css?v=2.0.0" />
   </head>
   <body>
     <div id="progress" aria-hidden="true"></div>
     <header class="topbar">
       <a class="brand" href="#hero" aria-label="返回报告开头"><span class="brand-mark">阅</span><span><b>上海阅读脉搏</b><small>2025 DATA STORY</small></span></a>
       <nav aria-label="章节导航">
-        <a href="#pulse">流通</a><a href="#climate">分类</a><a href="#ranking">榜单</a><a href="#series">系列</a><a href="#covers">封面</a><a href="#method">边界</a>
+        <a href="#universe">宇宙</a><a href="#pulse">流通</a><a href="#climate">分类</a><a href="#ranking">榜单</a><a href="#graph">图谱</a><a href="#covers">封面</a><a href="#method">边界</a>
       </nav>
       <button id="motionToggle" class="icon-button" type="button" aria-pressed="false" title="暂停动态效果">暂停动态</button>
     </header>
@@ -25,11 +25,11 @@
           <p class="eyebrow">上海图书馆 · 借阅数据交互报告</p>
           <h1><span>上海阅读</span><strong>脉搏</strong><em>2025</em></h1>
           <p class="lede">从 <b>5,205 万</b> 次常规借阅与 <b>1,440</b> 张热门封面中，读出一座城市的阅读节律、类型迁移与长尾生态。</p>
-          <div class="hero-actions"><a class="primary" href="#pulse">进入数据叙事</a><button id="heroInsight" class="ghost" type="button">随机发现一个洞察</button></div>
+          <div class="hero-actions"><a class="primary" href="#universe">进入阅读宇宙</a><a class="ghost" href="#pulse">阅读数据故事</a><button id="heroInsight" class="ghost" type="button">随机洞察</button></div>
           <p id="randomInsight" class="random-insight" aria-live="polite">文学仍是绝对底色，但艺术类正在逆势生长。</p>
         </div>
         <div class="hero-meta reveal">
-          <span>32 个月</span><span>三级分类</span><span>Top 300</span><span>封面粒子</span>
+          <span>32 个月</span><span>1,440 热门封面</span><span>10,500 馆藏样本</span><span>GPU 粒子</span>
         </div>
         <a class="scroll-cue" href="#overview"><span></span>向下阅读</a>
       </section>
@@ -40,9 +40,43 @@
         <div class="signal-strip reveal"><span class="signal-dot"></span><p id="signalText">正在计算数据中的强信号…</p><button id="nextSignal" type="button">下一条</button></div>
       </section>
 
+      <section class="section universe-stage" id="universe">
+        <div class="section-head split reveal">
+          <div><p class="kicker">01 · 阅读宇宙</p><h2>让每一本书<br />成为一颗星</h2></div>
+          <p class="universe-intro">拖拽旋转、滚轮缩放、悬停查看图书。两套数据彼此独立：热门集承载真实借阅指标，馆藏集用于观察封面与书目结构。</p>
+        </div>
+        <div class="scope-switch reveal" role="group" aria-label="阅读宇宙数据范围">
+          <button class="active" data-universe-dataset="borrowed"><span>真实借阅热点</span><b>1,440</b><small>借阅量 · 排名 · 续借</small></button>
+          <button data-universe-dataset="collection"><span>馆藏均衡样本</span><b>10,500</b><small>分类 · 年代 · 语种 · 色彩</small></button>
+        </div>
+        <div class="universe-shell reveal">
+          <div class="universe-toolbar">
+            <div class="control-block"><span>空间布局</span><div id="universeLayouts" class="segmented">
+              <button class="active" data-layout="galaxy">星系</button><button data-layout="category">分类</button><button data-layout="time">时间 / 排名</button><button data-layout="color">色彩 / 指标</button><button data-layout="tile">封面墙</button><button data-layout="glyph">拼字</button>
+            </div></div>
+            <div class="control-block"><span>鼠标力场</span><div id="universeForces" class="segmented compact">
+              <button class="active" data-force="off">关闭</button><button data-force="repel">排斥</button><button data-force="attract">吸引</button><button data-force="vortex">涡旋</button><button data-force="focus">聚焦</button>
+            </div></div>
+            <div class="universe-actions"><button id="universeCruise" type="button">镜头巡航</button><button id="universeReset" type="button">重置视角</button></div>
+          </div>
+          <div class="universe-viewport">
+            <canvas id="universeCanvas" aria-label="可交互的图书封面三维粒子宇宙"></canvas>
+            <div class="universe-hud"><span id="universeScope">热门借阅集合</span><b id="universeCount">1,440 个可交互封面</b><small id="universeEncoding">大小＝借阅量 · 深度＝上榜持续性</small></div>
+            <div id="universeStatus" class="universe-status" aria-live="polite">正在准备 GPU 粒子…</div>
+            <div id="universeHover" class="universe-hover" hidden></div>
+            <div class="universe-legend" id="universeLegend"></div>
+          </div>
+          <div class="universe-caption">
+            <p id="universeNarrative"><b>热门借阅星群</b>：每个粒子对应一个真实热门 bib，封面大小由 2025 年借阅量驱动，空间深度反映月榜持续性。</p>
+            <span class="scope-badge verified">真实借阅指标</span>
+            <span class="scope-badge" id="universeDataBadge">Top 300 截断数据</span>
+          </div>
+        </div>
+      </section>
+
       <section class="section dark-stage" id="pulse">
         <div class="section-head split reveal">
-          <div><p class="kicker">01 · 流通脉搏</p><h2>三十二个月，城市如何呼吸</h2></div>
+          <div><p class="kicker">02 · 流通脉搏</p><h2>三十二个月，城市如何呼吸</h2></div>
           <div class="metric-toggle" role="group" aria-label="借阅指标"><button class="active" data-metric="regular">常规借阅</button><button data-metric="inclusive">含续借</button></div>
         </div>
         <div class="chart-card reveal">
@@ -57,7 +91,7 @@
       </section>
 
       <section class="section" id="climate">
-        <div class="section-head reveal"><p class="kicker">02 · 分类气候</p><h2>文学是大陆，艺术在抬升</h2><p>气泡面积表示 2025 年常规借阅量，颜色表示同比变化。点击分类可联动下方月份热图。</p></div>
+        <div class="section-head reveal"><p class="kicker">03 · 分类气候</p><h2>文学是大陆，艺术在抬升</h2><p>气泡面积表示 2025 年常规借阅量，颜色表示同比变化。点击分类可联动下方月份热图。</p></div>
         <div class="climate-layout">
           <div id="categoryBubbles" class="bubble-field reveal" aria-label="中图法一级分类气泡图"></div>
           <aside id="categoryDetail" class="detail-card reveal"></aside>
@@ -73,7 +107,7 @@
       </section>
 
       <section class="section dark-stage" id="ranking">
-        <div class="section-head reveal"><p class="kicker">03 · 榜单迁移</p><h2>热门不是名单，是运动</h2><p>同一本书在每个月的名次变化形成一条“阅读航迹”。排名越靠上，线越接近顶部。</p></div>
+        <div class="section-head reveal"><p class="kicker">04 · 榜单迁移</p><h2>热门不是名单，是运动</h2><p>同一本书在每个月的名次变化形成一条“阅读航迹”。排名越靠上，线越接近顶部。</p></div>
         <div class="chart-card reveal">
           <div class="chart-toolbar"><div><b>持续热门书航迹</b><span>2025 · 月度 Top 300</span></div><div id="flowLegend" class="flow-legend"></div></div>
           <div id="rankFlow" class="rank-flow" role="img" aria-label="2025热门图书月度排名流图"></div>
@@ -85,14 +119,28 @@
       </section>
 
       <section class="section" id="series">
-        <div class="section-head reveal"><p class="kicker">04 · 系列群岛</p><h2>孩子们借走的，不只是一本书</h2><p>系列出版把阅读从单册选择变成持续探索。圆的面积表示系列在 2025 年年度 Top 300 中的常规借阅总量。</p></div>
+        <div class="section-head reveal"><p class="kicker">05 · 系列群岛</p><h2>孩子们借走的，不只是一本书</h2><p>系列出版把阅读从单册选择变成持续探索。圆的面积表示系列在 2025 年年度 Top 300 中的常规借阅总量。</p></div>
         <div id="seriesIslands" class="islands reveal"></div>
         <blockquote class="big-quote reveal">“热门书”是一个瞬时排名；<br /><strong>系列阅读</strong>才是一条可延续的路径。</blockquote>
       </section>
 
+      <section class="section graph-stage" id="graph">
+        <div class="section-head split reveal">
+          <div><p class="kicker">06 · 关系图谱</p><h2>从榜单进入<br />关系深处</h2></div>
+          <p class="universe-intro">节点不是装饰：分类图解释阅读结构，版本图辨认同名多版本，系列图呈现持续阅读路径。悬停节点可突出一跳关系，点击图书打开书目证据。</p>
+        </div>
+        <div class="graph-switch reveal" role="group" aria-label="关系图谱类型">
+          <button class="active" data-graph="classification">分类星系</button><button data-graph="editions">作品与版本</button><button data-graph="series">系列网络</button>
+        </div>
+        <div class="graph-shell reveal">
+          <div class="graph-canvas-wrap"><svg id="relationGraph" viewBox="0 0 1100 680" role="img" aria-label="图书分类、版本和系列关系图谱"></svg><div class="graph-key"><span><i class="root"></i>主题</span><span><i class="group"></i>分类 / 作品 / 系列</span><span><i class="book"></i>图书版本</span></div></div>
+          <aside id="graphDetail" class="graph-detail"><p class="kicker">结构概览</p><h3>分类星系</h3><p>从年度借阅中心向主要中图分类展开，再连接各类代表性热门图书。</p><dl><div><dt>关系口径</dt><dd>分类隶属</dd></div><div><dt>节点规模</dt><dd id="graphNodeCount">—</dd></div><div><dt>操作</dt><dd>悬停追踪 · 点击查看</dd></div></dl><p class="graph-boundary">这里展示的是书目结构关系，不推断读者之间或图书之间的真实共同借阅。</p></aside>
+        </div>
+      </section>
+
       <section class="section cover-stage" id="covers">
         <div class="section-head split reveal">
-          <div><p class="kicker">05 · 封面星云</p><h2>把 1,440 张封面变成可浏览的证据</h2></div>
+          <div><p class="kicker">07 · 封面档案</p><h2>把 1,440 张封面变成可检索的证据</h2></div>
           <label class="search"><span>搜索</span><input id="coverSearch" type="search" placeholder="书名 / 作者 / 分类号" /></label>
         </div>
         <div id="coverFilters" class="filter-row reveal"></div>
@@ -101,13 +149,15 @@
       </section>
 
       <section class="section method-stage" id="method">
-        <div class="section-head reveal"><p class="kicker">06 · 方法与边界</p><h2>越炫目的图，越需要清楚的边界</h2></div>
+        <div class="section-head reveal"><p class="kicker">08 · 方法与边界</p><h2>越炫目的图，越需要清楚的边界</h2></div>
         <div id="qualityGrid" class="quality-grid"></div>
         <div class="method-grid">
           <article class="reveal"><span>01</span><h3>主指标</h3><p>所有趋势、同比、分类占比默认使用“常规借书”；“含续借”作为阅读延续性的辅助指标。</p></article>
           <article class="reveal"><span>02</span><h3>榜单截断</h3><p>Top 300 之外没有名次信息，因此排名流只描述热门区内部迁移，不能代表完整馆藏的长尾结构。</p></article>
-          <article class="reveal"><span>03</span><h3>封面范围</h3><p>封面覆盖月度 Top 300 的 1,440 个唯一 bib，并非约 148 万个全量活跃书目的封面全集。</p></article>
-          <article class="reveal"><span>04</span><h3>不能推断</h3><p>现有表中没有馆藏册数、可借状态、预约、读者年龄与馆点，不能计算真实周转率，也不能生成读者画像或区域地图。</p></article>
+          <article class="reveal"><span>03</span><h3>双数据空间</h3><p>1,440 册热门借阅集与 10,500 册馆藏均衡样本书目编号无交集。页面允许在两者间切换，但不把借阅量错误赋给馆藏样本。</p></article>
+          <article class="reveal"><span>04</span><h3>百万级呈现</h3><p>百万级资产应使用聚合、分块与层级细节：远景看密度，中景看代表封面，近景才加载单册；不把百万张高清封面一次塞进浏览器。</p></article>
+          <article class="reveal"><span>05</span><h3>视觉并非语义</h3><p>馆藏样本的矢量空间来自封面视觉特征降维，目前应解读为视觉相似度；只有接入文本与 CLIP 向量后，才能称为语义地图。</p></article>
+          <article class="reveal"><span>06</span><h3>不能推断</h3><p>现有表中没有馆藏册数、可借状态、预约、读者年龄与馆点，不能计算真实周转率，也不能生成读者画像或真实共借网络。</p></article>
         </div>
         <div class="closing reveal"><p>这份报告不是年度总结的终点，而是一套可以继续接入馆点、读者与检索日志的数据叙事底座。</p><a href="#hero">回到开头 ↑</a></div>
       </section>
@@ -115,6 +165,12 @@
 
     <dialog id="bookDialog"><button class="dialog-close" aria-label="关闭">×</button><div id="bookDialogBody"></div></dialog>
     <div id="tooltip" class="tooltip" role="status"></div>
-    <script src="./app.js?v=1.0.0"></script>
+    <script src="./vendor/deck.gl.min.js"></script>
+    <script src="./vendor/d3-dispatch.min.js"></script>
+    <script src="./vendor/d3-quadtree.min.js"></script>
+    <script src="./vendor/d3-timer.min.js"></script>
+    <script src="./vendor/d3-force.min.js"></script>
+    <script src="./explorer.js?v=2.0.0"></script>
+    <script src="./app.js?v=2.0.0"></script>
   </body>
 </html>

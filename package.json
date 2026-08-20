@@ -5,7 +5,7 @@
   "type": "module",
   "description": "上海图书馆年度借阅数据交互可视化",
   "scripts": {
-    "check": "node --check app.js",
+    "check": "node --check app.js && node --check explorer.js",
     "test": "node --test"
   }
 }
