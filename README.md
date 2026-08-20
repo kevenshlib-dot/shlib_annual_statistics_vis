@@ -6,6 +6,8 @@
 
 [打开 GitHub Pages 版本](https://kevenshlib-dot.github.io/shlib_annual_statistics_vis/)
 
+[下载 20 页 PDF 阅读报告](https://kevenshlib-dot.github.io/shlib_annual_statistics_vis/downloads/shanghai-reading-report-2025.pdf)
+
 ## 主要内容
 
 - 常规借阅与含续借的 32 个月趋势
@@ -19,6 +21,7 @@
 - 分类、作品版本和系列三类力导向关系图谱
 - 1,440 张热门封面的分类筛选、搜索和书目详情
 - 数据质量、分析口径及不可推断事项
+- 20 页图文 PDF 报告与精确数据附录
 
 ## 本地运行
 

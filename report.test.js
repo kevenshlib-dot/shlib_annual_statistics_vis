@@ -33,3 +33,9 @@ test("阅读宇宙数据：馆藏样本与图集映射完整", async () => {
   assert.deepEqual(catalog.facets.theme.sort(), ["工业技术", "文学", "文教体育", "历史地理", "哲学宗教", "经济", "艺术"].sort());
   assert.equal(atlas.size > 10_000_000, true);
 });
+
+test("下载资源：20页阅读报告 PDF 已生成", async () => {
+  const pdf = await stat(new URL("../downloads/shanghai-reading-report-2025.pdf", root));
+  assert.equal(pdf.isFile(), true);
+  assert.equal(pdf.size > 1_000_000, true);
+});
